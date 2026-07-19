@@ -1,0 +1,120 @@
+.chat-container {
+  width: 400px;
+  height: 600px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  background-color: #f9f9f9;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin: 20px auto;
+}
+
+.chat-header {
+  background-color: #4a90e2;
+  color: white;
+  padding: 15px;
+  border-top-left-radius: 11px;
+  border-top-right-radius: 11px;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 말풍선 정렬 레이아웃 */
+.message-wrapper {
+  display: flex;
+  width: 100%;
+}
+
+.message-wrapper.user {
+  justify-content: flex-end; /* 유저는 오른쪽 */
+}
+
+.message-wrapper.ai {
+  justify-content: flex-start; /* AI는 왼쪽 */
+}
+
+.message-bubble {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.user .message-bubble {
+  background-color: #4a90e2;
+  color: white;
+  border-bottom-right-radius: 2px;
+}
+
+.ai .message-bubble {
+  background-color: #ffffff;
+  color: #333333;
+  border-bottom-left-radius: 2px;
+  border: 1px solid #e2e2e2;
+}
+
+/* 입력창 스타일 */
+.chat-input-form {
+  display: flex;
+  padding: 15px;
+  background-color: white;
+  border-bottom-left-radius: 11px;
+  border-bottom-right-radius: 11px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.chat-input-form input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  outline: none;
+}
+
+.chat-input-form button {
+  padding: 10px 16px;
+  margin-left: 8px;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.chat-input-form button:disabled {
+  background-color: #cccccc;
+}
+
+/* 로딩 애니메이션 점 점 점 */
+.loading-bubble {
+  display: flex;
+  gap: 4px;
+  padding: 12px 16px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background-color: #888888;
+  border-radius: 50%;
+  animation: blink 1.4s infinite both;
+}
+
+.dot:nth-child(2) { animation-delay: .2s; }
+.dot:nth-child(3) { animation-delay: .4s; }
+
+@keyframes blink {
+  0% { opacity: .2; }
+  20% { opacity: 1; }
+  100% { opacity: .2; }
+}
