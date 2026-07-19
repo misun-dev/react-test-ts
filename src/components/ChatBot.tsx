@@ -3,59 +3,26 @@ import { askAI } from "../api/openrouter";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "./ChatBot.css";
-
-interface Message {
-  id: number;
-  text: string;
-  sender: "user" | "ai";
-  time: string;
-}
+import { useSelector, useDispatch } from "react-redux";
+import { RootState } from "../store";
+import { addMessage, Message, resetChat, setLoading } from "../store/chatSlice";
+import { getCurrentTime } from "../utils/date";
 
 function ChatBot() {
-  // 현재 시간을 "HH:MM" 형식으로 반환하는 함수
-  const getCurrentTime = () => {
-    return new Date().toLocaleTimeString("ko-KR", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  // Redux 전역 상태 관리(메세지 목록, 로딩 여부)
+  const { messages, isLoading } = useSelector((state: RootState) => state.chat);
+  const dispatch = useDispatch();
 
-  // 메세지 초기값 설정(초기 상태 상수 분리)
-  const INITIAL_MESSAGES: Message[] = [
-    {
-      id: 1,
-      text: "안녕하세요! 무엇을 도와드릴까요?",
-      sender: "ai",
-      time: getCurrentTime(),
-    },
-  ];
-
-  // 상태 관리(메세지 목록, 입력 값, 로딩 여부, 복사된 ID)
-  const [messages, setMessages] = useState<Message[]>(() => {
-    // 로컬 스토리지에서 이전 대화 불러오기
-    const saved = localStorage.getItem("chatMessages");
-
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        console.error("저장된 데이터를 읽을 수 없습니다.");
-      }
-    }
-
-    return INITIAL_MESSAGES;
-  });
+  // 지역 상태 관리 (입력 값, 복사된 ID)
   const [inputValue, setInputValue] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // 메세지 초기화 함수
   const handleReset = () => {
     const ok = window.confirm("대화를 모두 삭제하시겠습니까?");
 
     if (ok) {
-      localStorage.removeItem("chatMessages");
-      setMessages(INITIAL_MESSAGES);
+      dispatch(resetChat());
     }
   };
 
@@ -72,11 +39,10 @@ function ChatBot() {
 
   // 로컬 스토리지에 메세지 저장
   useEffect(() => {
-    localStorage.setItem(
-      "chatMessages",
-      JSON.stringify(messages)
-    );
-  }, [messages]);
+    if (!isLoading) {
+      localStorage.setItem("chatMessages", JSON.stringify(messages));
+    }
+  }, [messages, isLoading]);
 
   // 메시지 전송 핸들러
   const handleSend = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -85,50 +51,46 @@ function ChatBot() {
 
     // 사용자 메시지 화면에 추가
     const userMessage: Message = {
-      id: Date.now(),
+      id: crypto.randomUUID(),
       text: inputValue,
       sender: "user",
       time: getCurrentTime()
     };
 
-    setMessages((prev) => [...prev, userMessage]);
-
+    // 사용자 메시지 화면에 추가 및 로딩 시작
+    dispatch(addMessage(userMessage));
     setInputValue("");
-    setIsLoading(true); // 로딩 애니메이션 시작
+    dispatch(setLoading(true));
 
     try {
       const aiReply = await askAI(userMessage.text);
 
-      setIsLoading(false);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
+      dispatch(
+        addMessage({
+          id: crypto.randomUUID(),
           text: aiReply,
           sender: "ai",
           time: getCurrentTime(),
-        },
-      ]);
-
+        })
+      );
     } catch (error) {
       console.error(error);
-      setIsLoading(false);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
+      // 에러 메시지 추가
+      dispatch(
+        addMessage({
+          id: crypto.randomUUID(),
           text: "오류가 발생했습니다. 다시 시도해 주세요.",
           sender: "ai",
           time: getCurrentTime(),
-        },
-      ]);
+        })
+      );
+    } finally {
+      dispatch(setLoading(false)); // 로딩 종료
     }
   };
 
   const handleCopy = async (
-    id: number,
+    id: string,
     text: string
   ) => {
     try {
