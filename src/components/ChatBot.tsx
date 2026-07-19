@@ -4,14 +4,14 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "./ChatBot.css";
 import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "../store";
+import { AppDispatch, RootState } from "../store";
 import { addMessage, Message, resetChat, setLoading } from "../store/chatSlice";
 import { getCurrentTime } from "../utils/date";
 
 function ChatBot() {
   // Redux 전역 상태 관리(메세지 목록, 로딩 여부)
   const { messages, isLoading } = useSelector((state: RootState) => state.chat);
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   // 지역 상태 관리 (입력 값, 복사된 ID)
   const [inputValue, setInputValue] = useState<string>("");
